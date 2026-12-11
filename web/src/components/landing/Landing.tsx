@@ -7,10 +7,12 @@ import { JobRow } from '@/components/jobs/JobRow'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import { fetchHealth, type CityCount, type Job } from '@/lib/api'
+import { card, heading, inView, pop, rise, slide, stagger } from '@/lib/reveal'
 import { ROLES } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 
 import { CityCards } from './CityCards'
+import { CountUp } from './CountUp'
 import { Hero } from './Hero'
 
 type Props = {
@@ -24,24 +26,18 @@ type Props = {
   onOpen: (job: Job) => void
 }
 
-const reveal = {
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-80px' },
-  transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
-} as const
-
 function Heading({ children }: { children: ReactNode }) {
   return (
-    <motion.h2 {...reveal} className="mx-auto max-w-3xl text-balance text-center font-display text-display text-muted-foreground">
+    <motion.h2 {...inView} variants={heading} className="mx-auto max-w-3xl text-balance text-center font-display text-display text-muted-foreground">
       {children}
     </motion.h2>
   )
 }
 
-function Card({ className, children }: { className?: string; children: ReactNode }) {
+/** A white card that reveals itself, then its children in order. */
+function Card({ className, children, standalone = true }: { className?: string; children: ReactNode; standalone?: boolean }) {
   return (
-    <motion.div {...reveal} className={cn('rounded-3xl bg-card p-6 sm:p-10', className)}>
+    <motion.div {...(standalone ? inView : {})} variants={card} className={cn('rounded-3xl bg-card p-6 sm:p-10', className)}>
       {children}
     </motion.div>
   )
@@ -102,45 +98,46 @@ export function Landing({ search, ready, jobs, cities, onSearch, onCity, onBrows
 
       <section className="mx-auto max-w-6xl px-4 pt-28 sm:px-8 sm:pt-36">
         <Heading>Most job boards bury freshers.</Heading>
-        <motion.ul {...reveal} className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <motion.ul {...inView} variants={stagger(0.12)} className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
           {stats.map(({ icon: Icon, n, label }) => (
-            <li key={label} className="flex flex-col rounded-3xl bg-card p-6 sm:p-8">
+            <motion.li key={label} variants={card} className="flex flex-col rounded-3xl bg-card p-6 sm:p-8">
               <div className="flex items-center gap-4">
-                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent text-primary">
+                <motion.span variants={pop} className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent text-primary">
                   <Icon className="size-7" />
-                </span>
-                <p className="tabular font-display text-display leading-none">{n ?? '…'}</p>
+                </motion.span>
+                <CountUp to={n} className="tabular font-display text-display leading-none" />
               </div>
-              <p className="mt-4 text-muted-foreground">{label}</p>
-            </li>
+              <motion.p variants={rise} className="mt-4 text-muted-foreground">{label}</motion.p>
+            </motion.li>
           ))}
         </motion.ul>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Card className="flex flex-col">
-            <h3 className="font-display text-title">Only roles you can actually apply to</h3>
-            <p className="mt-4 text-muted-foreground">
+        <motion.div {...inView} variants={stagger(0.12)} className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Card standalone={false} className="flex flex-col">
+            <motion.h3 variants={rise} className="font-display text-title">Only roles you can actually apply to</motion.h3>
+            <motion.p variants={rise} className="mt-4 text-muted-foreground">
               Every post is read for the experience it asks for, so senior roles and duplicates stay out of your way.
-            </p>
-            <ul className="mt-8 grid gap-3">
+            </motion.p>
+            <motion.ul variants={stagger(0.09)} className="mt-8 grid gap-3">
               {rules.map(({ ok, text }) => (
-                <li key={text} className="flex items-start gap-3 rounded-2xl bg-muted/60 p-4">
-                  <span
+                <motion.li key={text} variants={slide} className="flex items-start gap-3 rounded-2xl bg-muted/60 p-4">
+                  <motion.span
+                    variants={pop}
                     className={cn(
                       'grid size-7 shrink-0 place-items-center rounded-full',
                       ok ? 'bg-primary text-primary-foreground' : 'bg-foreground/10 text-muted-foreground',
                     )}
                   >
                     {ok ? <Check className="size-4" /> : <X className="size-4" />}
-                  </span>
+                  </motion.span>
                   <span>{text}</span>
-                </li>
+                </motion.li>
               ))}
-            </ul>
+            </motion.ul>
           </Card>
 
-          <Card className="flex flex-col">
-            <div className="flex items-baseline justify-between gap-4">
+          <Card standalone={false} className="flex flex-col">
+            <motion.div variants={rise} className="flex items-baseline justify-between gap-4">
               <h3 className="font-display text-title">Newest roles, first</h3>
               <button
                 type="button"
@@ -150,37 +147,37 @@ export function Landing({ search, ready, jobs, cities, onSearch, onCity, onBrows
                 See all
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </button>
-            </div>
-            <p className="mt-4 text-muted-foreground">
+            </motion.div>
+            <motion.p variants={rise} className="mt-4 text-muted-foreground">
               Sorted by posting date, so the freshest openings are always on top. Tap a role to see details and apply.
-            </p>
-            <ul className="-mx-5 mt-6">
-              {jobs.slice(0, 4).map((job, i) => (
-                <JobRow key={job.id} job={job} index={i} onOpen={onOpen} compact />
+            </motion.p>
+            <motion.ul variants={stagger(0.08)} className="-mx-5 mt-6">
+              {jobs.slice(0, 4).map((job) => (
+                <JobRow key={job.id} job={job} onOpen={onOpen} compact variants={slide} />
               ))}
-            </ul>
+            </motion.ul>
           </Card>
-        </div>
+        </motion.div>
       </section>
 
       <section id="roles" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-28 sm:px-8 sm:pt-36">
         <Heading>Find roles that fit your degree.</Heading>
         <Card className="mt-12">
-          <h3 className="font-display text-title">Browse by role</h3>
-          <p className="mt-4 text-muted-foreground">Pick a field to see every fresher opening in it, newest first.</p>
-          <div className="-mx-5 mt-6 grid grid-cols-1 md:grid-cols-2 md:gap-x-6">
+          <motion.h3 variants={rise} className="font-display text-title">Browse by role</motion.h3>
+          <motion.p variants={rise} className="mt-4 text-muted-foreground">Pick a field to see every fresher opening in it, newest first.</motion.p>
+          <motion.div variants={stagger(0.05)} className="-mx-5 mt-6 grid grid-cols-1 md:grid-cols-2 md:gap-x-6">
             {[roles.slice(0, Math.ceil(roles.length / 2)), roles.slice(Math.ceil(roles.length / 2))].map((column, c) => (
-              <ul key={c} className="md:[&>li:last-child]:border-b-0 [&>li:last-child]:border-b-0 max-md:[&:first-child>li:last-child]:border-b">
+              <motion.ul key={c} variants={stagger(0.07)} className="md:[&>li:last-child]:border-b-0 [&>li:last-child]:border-b-0 max-md:[&:first-child>li:last-child]:border-b">
                 {column.map(({ label, q, icon: Icon, blurb, count }) => (
-                  <li key={q} className="border-b border-rule last:border-b-0">
+                  <motion.li key={q} variants={rise} className="border-b border-rule last:border-b-0">
                     <button
                       type="button"
                       onClick={() => onSearch(q)}
                       className="group flex w-full items-center gap-4 rounded-xl px-5 py-4 text-left transition-colors hover:bg-muted/70"
                     >
-                      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+                      <motion.span variants={pop} className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
                         <Icon className="size-5" />
-                      </span>
+                      </motion.span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{label}</span>
                         <span className="block text-muted-foreground sm:truncate">{blurb}</span>
@@ -188,19 +185,19 @@ export function Landing({ search, ready, jobs, cities, onSearch, onCity, onBrows
                       <span className="tabular text-muted-foreground">{count}</span>
                       <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                     </button>
-                  </li>
+                  </motion.li>
                 ))}
-              </ul>
+              </motion.ul>
             ))}
-          </div>
+          </motion.div>
         </Card>
       </section>
 
       <section id="cities" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-28 sm:px-8 sm:pt-36">
         <Heading>Open roles in your city.</Heading>
-        <motion.div {...reveal} className="mt-12">
+        <div className="mt-12">
           <CityCards cities={cities} onPick={onCity} />
-        </motion.div>
+        </div>
       </section>
 
       <section id="faq" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-28 sm:px-8 sm:py-36">
@@ -208,27 +205,31 @@ export function Landing({ search, ready, jobs, cities, onSearch, onCity, onBrows
         <Card className="mt-12 py-2 sm:py-4">
           <Accordion type="single" collapsible>
             {FAQ.map(({ q, a }) => (
-              <AccordionItem key={q} value={q} className="border-rule">
-                <AccordionTrigger className="py-5 text-body hover:no-underline">{q}</AccordionTrigger>
-                <AccordionContent className="pb-5 text-body text-muted-foreground">{a}</AccordionContent>
-              </AccordionItem>
+              <motion.div key={q} variants={rise}>
+                <AccordionItem value={q} className="border-rule">
+                  <AccordionTrigger className="py-5 text-body hover:no-underline">{q}</AccordionTrigger>
+                  <AccordionContent className="pb-5 text-body text-muted-foreground">{a}</AccordionContent>
+                </AccordionItem>
+              </motion.div>
             ))}
           </Accordion>
         </Card>
       </section>
 
       <section className="bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-7xl px-4 pb-6 pt-24 sm:px-8 sm:pt-28">
-          <motion.h2 {...reveal} className="max-w-3xl text-balance font-display text-display">
+        <motion.div {...inView} variants={stagger(0.12)} className="mx-auto max-w-7xl px-4 pb-6 pt-24 sm:px-8 sm:pt-28">
+          <motion.h2 variants={heading} className="max-w-3xl text-balance font-display text-display">
             Your first role is one search away.
           </motion.h2>
-          <p className="mt-5 max-w-xl text-primary-foreground/85">
+          <motion.p variants={rise} className="mt-5 max-w-xl text-primary-foreground/85">
             Search by role or city, open a job to see the details, and apply on the company’s own site.
-          </p>
-          <Button onClick={onBrowseAll} className="mt-8 h-11 rounded-lg bg-white px-5 text-foreground hover:bg-white/90">
-            Browse all roles <ArrowRight className="size-4" />
-          </Button>
-        </div>
+          </motion.p>
+          <motion.div variants={rise}>
+            <Button onClick={onBrowseAll} className="mt-8 h-11 rounded-lg bg-white px-5 text-foreground hover:bg-white/90">
+              Browse all roles <ArrowRight className="size-4" />
+            </Button>
+          </motion.div>
+        </motion.div>
         <Footer onDark />
       </section>
     </motion.main>

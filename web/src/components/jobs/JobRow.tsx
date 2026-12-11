@@ -1,18 +1,30 @@
-import { motion } from 'motion/react'
+import { motion, type Variants } from 'motion/react'
 
 import type { Job } from '@/lib/api'
 import { timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-type Props = { job: Job; onOpen: (job: Job) => void; index?: number; compact?: boolean; className?: string }
+type Props = {
+  job: Job
+  onOpen: (job: Job) => void
+  index?: number
+  compact?: boolean
+  /** When given, the row follows its parent's scroll reveal instead of animating on mount. */
+  variants?: Variants
+  className?: string
+}
 
 /** A list row in the style of a product table: role and company left, terms right. */
-export function JobRow({ job, onOpen, index = 0, compact = false, className }: Props) {
+export function JobRow({ job, onOpen, index = 0, compact = false, variants, className }: Props) {
   return (
     <motion.li
       layout="position"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0, transition: { delay: Math.min(index, 10) * 0.03, duration: 0.3, ease: [0.16, 1, 0.3, 1] } }}
+      {...(variants
+        ? { variants }
+        : {
+            initial: { opacity: 0, y: 8 },
+            animate: { opacity: 1, y: 0, transition: { delay: Math.min(index, 10) * 0.03, duration: 0.3, ease: [0.16, 1, 0.3, 1] } },
+          })}
       exit={{ opacity: 0, transition: { duration: 0.12 } }}
       className={cn('border-b border-rule last:border-b-0', className)}
     >

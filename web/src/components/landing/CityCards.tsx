@@ -5,6 +5,7 @@ import { useMemo } from 'react'
 import type { CityCount } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
+import { CountUp } from './CountUp'
 import { hasMonument, Monument } from './Monuments'
 
 /** Small deterministic random so each city keeps the same skyline on every render. */
@@ -102,7 +103,7 @@ export function CityCards({ cities, onPick }: { cities: CityCount[]; onPick: (ci
               >
                 {hasMonument(city) ? <Monument city={city} /> : <Skyline city={city} featured={featured} />}
               </span>
-              <span className="tabular font-display text-display leading-none">{count}</span>
+              <CountUp to={count} className="tabular font-display text-display leading-none" />
               <span className={cn('mt-2 font-semibold', featured ? 'text-primary-foreground' : 'text-foreground')}>{city}</span>
               <ArrowUpRight
                 className={cn(
