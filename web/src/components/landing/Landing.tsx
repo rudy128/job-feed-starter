@@ -138,7 +138,17 @@ export function Landing({ search, jobs, cities, onSearch, onCity, onBrowseAll, o
           </Card>
 
           <Card className="flex flex-col">
-            <h3 className="font-display text-title">Newest roles, first</h3>
+            <div className="flex items-baseline justify-between gap-4">
+              <h3 className="font-display text-title">Newest roles, first</h3>
+              <button
+                type="button"
+                onClick={onBrowseAll}
+                className="group inline-flex shrink-0 items-center gap-1 text-primary underline-offset-4 hover:underline"
+              >
+                See all
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
             <p className="mt-4 text-muted-foreground">
               Sorted by posting date, so the freshest openings are always on top. Tap a role to see details and apply.
             </p>
@@ -147,11 +157,6 @@ export function Landing({ search, jobs, cities, onSearch, onCity, onBrowseAll, o
                 <JobRow key={job.id} job={job} index={i} onOpen={onOpen} compact />
               ))}
             </ul>
-            <div className="mt-auto pt-8">
-              <Button onClick={onBrowseAll} className="h-11 rounded-lg px-5">
-                See all {jobs.length || ''} roles <ArrowRight className="size-4" />
-              </Button>
-            </div>
           </Card>
         </div>
       </section>
