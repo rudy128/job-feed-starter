@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from app.core.config import get_settings
+from app.core.exceptions import register_exception_handlers
 from app.data.repository import get_repository
 from app.routes import health, jobs
 
@@ -22,6 +23,7 @@ def create_app() -> FastAPI:
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET"],
                        expose_headers=["X-Total-Count"])
+    register_exception_handlers(app)
     app.include_router(jobs.router)
     app.include_router(health.router)
     return app

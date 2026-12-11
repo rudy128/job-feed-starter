@@ -1,6 +1,8 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, Query, Response
+
+from app.core.exceptions import JobFeedHTTPException
 
 from app.models.job import CityCount, Job, JobQuery
 from app.services.job_service import JobService, get_job_service
@@ -21,7 +23,7 @@ def list_jobs(query: Annotated[JobQuery, Query()], service: Service, response: R
 def get_job(job_id: str, service: Service):
     job = service.get(job_id)
     if job is None:
-        raise HTTPException(404, f"No job with id '{job_id}'")
+        raise JobFeedHTTPException(404, details=f"No job with id '{job_id}'", metadata={"job_id": job_id})
     return job
 
 
