@@ -4,10 +4,10 @@ import type { Job } from '@/lib/api'
 import { timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-type Props = { job: Job; onOpen: (job: Job) => void; index?: number; className?: string }
+type Props = { job: Job; onOpen: (job: Job) => void; index?: number; compact?: boolean; className?: string }
 
 /** A list row in the style of a product table: role and company left, terms right. */
-export function JobRow({ job, onOpen, index = 0, className }: Props) {
+export function JobRow({ job, onOpen, index = 0, compact = false, className }: Props) {
   return (
     <motion.li
       layout="position"
@@ -27,7 +27,7 @@ export function JobRow({ job, onOpen, index = 0, className }: Props) {
             {job.company} · {job.city}
           </span>
         </span>
-        <span className="hidden shrink-0 rounded-full bg-accent px-3 py-1 text-primary sm:inline">{job.experience}</span>
+        {!compact && <span className="hidden shrink-0 rounded-full bg-accent px-3 py-1 text-primary sm:inline">{job.experience}</span>}
         <span className="tabular w-16 shrink-0 text-right text-muted-foreground">{timeAgo(job.posted_on)}</span>
       </button>
     </motion.li>

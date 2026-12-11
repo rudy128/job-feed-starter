@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { ArrowRight, ChevronRight } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, GraduationCap, Layers, MapPin, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { Footer } from '@/components/Footer'
@@ -83,9 +83,15 @@ export function Landing({ search, jobs, cities, onSearch, onCity, onBrowseAll, o
     [jobs],
   )
   const stats = [
-    { n: jobs.length || null, label: 'roles that accept zero to one year of experience' },
-    { n: unique, label: 'unique posts after merging reposts' },
-    { n: cities.length || null, label: 'locations, including remote work' },
+    { icon: GraduationCap, n: jobs.length || null, label: 'fresher roles that accept zero to one year of experience' },
+    { icon: Layers, n: unique, label: 'unique posts left after merging reposts' },
+    { icon: MapPin, n: cities.length || null, label: 'locations across India, including remote' },
+  ]
+  const rules = [
+    { ok: true, text: '“0-2 yrs” and “1-3 years” count, judged by the lowest number' },
+    { ok: false, text: '“2+ years” and senior roles are left out' },
+    { ok: true, text: 'Reposts with a new tracking link are merged into one' },
+    { ok: true, text: 'City spellings are unified, so Bangalore is Bengaluru' },
   ]
 
   return (
@@ -94,49 +100,60 @@ export function Landing({ search, jobs, cities, onSearch, onCity, onBrowseAll, o
 
       <section className="mx-auto max-w-6xl px-4 pt-28 sm:px-8 sm:pt-36">
         <Heading>Most job boards bury freshers.</Heading>
-        <motion.ul {...reveal} className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-3">
-          {stats.map(({ n, label }) => (
-            <li key={label} className="rounded-2xl bg-card p-6">
-              <p className="tabular font-display text-title">{n ?? '…'}</p>
-              <p className="mt-2 text-muted-foreground">{label}</p>
+        <motion.ul {...reveal} className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {stats.map(({ icon: Icon, n, label }) => (
+            <li key={label} className="flex flex-col rounded-3xl bg-card p-6 sm:p-8">
+              <div className="flex items-center gap-4">
+                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent text-primary">
+                  <Icon className="size-7" />
+                </span>
+                <p className="tabular font-display text-display leading-none">{n ?? '…'}</p>
+              </div>
+              <p className="mt-4 text-muted-foreground">{label}</p>
             </li>
           ))}
         </motion.ul>
 
-        <Card className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-16">
-          <h3 className="font-display text-title">Only roles you can actually apply to</h3>
-          <div className="space-y-4 text-muted-foreground">
-            <p className="font-semibold text-foreground">Senior roles and duplicates stay out of your way</p>
-            <p>
-              Every post is read for the experience it asks for. “0-2 yrs” counts as a fresher role, “2+ years” does not. Reposts with a
-              different capitalisation or tracking link are merged, and city spellings are unified, so each opening shows up once.
-            </p>
-          </div>
-        </Card>
-
-        <Card className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-16">
-          <div>
-            <h3 className="font-display text-title">Newest roles, first</h3>
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Card className="flex flex-col">
+            <h3 className="font-display text-title">Only roles you can actually apply to</h3>
             <p className="mt-4 text-muted-foreground">
-              The feed is sorted by posting date, so the freshest openings are always at the top. Tap any role to see its details and
-              apply on the company’s own site.
+              Every post is read for the experience it asks for, so senior roles and duplicates stay out of your way.
             </p>
-            <Button onClick={onBrowseAll} className="mt-8 h-11 rounded-lg px-5">
-              See all {jobs.length || ''} roles <ArrowRight className="size-4" />
-            </Button>
-          </div>
-          <div className="overflow-hidden rounded-2xl border border-rule">
-            <div className="flex items-center justify-between border-b border-rule bg-muted/60 px-5 py-3">
-              <span className="font-semibold">Just posted</span>
-              <span className="text-muted-foreground">Newest first</span>
-            </div>
-            <ul>
-              {jobs.slice(0, 5).map((job, i) => (
-                <JobRow key={job.id} job={job} index={i} onOpen={onOpen} />
+            <ul className="mt-8 grid gap-3">
+              {rules.map(({ ok, text }) => (
+                <li key={text} className="flex items-start gap-3 rounded-2xl bg-muted/60 p-4">
+                  <span
+                    className={cn(
+                      'grid size-7 shrink-0 place-items-center rounded-full',
+                      ok ? 'bg-primary text-primary-foreground' : 'bg-foreground/10 text-muted-foreground',
+                    )}
+                  >
+                    {ok ? <Check className="size-4" /> : <X className="size-4" />}
+                  </span>
+                  <span>{text}</span>
+                </li>
               ))}
             </ul>
-          </div>
-        </Card>
+          </Card>
+
+          <Card className="flex flex-col">
+            <h3 className="font-display text-title">Newest roles, first</h3>
+            <p className="mt-4 text-muted-foreground">
+              Sorted by posting date, so the freshest openings are always on top. Tap a role to see details and apply.
+            </p>
+            <ul className="mt-8 overflow-hidden rounded-2xl border border-rule">
+              {jobs.slice(0, 4).map((job, i) => (
+                <JobRow key={job.id} job={job} index={i} onOpen={onOpen} compact />
+              ))}
+            </ul>
+            <div className="mt-auto pt-8">
+              <Button onClick={onBrowseAll} className="h-11 rounded-lg px-5">
+                See all {jobs.length || ''} roles <ArrowRight className="size-4" />
+              </Button>
+            </div>
+          </Card>
+        </div>
       </section>
 
       <section id="roles" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-28 sm:px-8 sm:pt-36">
