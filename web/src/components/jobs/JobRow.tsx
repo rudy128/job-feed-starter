@@ -19,7 +19,7 @@ export function JobRow({ job, onOpen, index = 0, compact = false, className }: P
       <button
         type="button"
         onClick={() => onOpen(job)}
-        className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-muted/70 focus-visible:bg-muted focus-visible:outline-none"
+        className="flex w-full items-center gap-4 rounded-xl px-5 py-4 text-left transition-colors hover:bg-muted/70 focus-visible:bg-muted focus-visible:outline-none"
       >
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{job.title}</span>

@@ -152,7 +152,7 @@ export function Landing({ search, jobs, cities, onSearch, onCity, onBrowseAll, o
             <p className="mt-4 text-muted-foreground">
               Sorted by posting date, so the freshest openings are always on top. Tap a role to see details and apply.
             </p>
-            <ul className="mt-8 overflow-hidden rounded-2xl border border-rule">
+            <ul className="-mx-5 mt-6">
               {jobs.slice(0, 4).map((job, i) => (
                 <JobRow key={job.id} job={job} index={i} onOpen={onOpen} compact />
               ))}
@@ -166,15 +166,15 @@ export function Landing({ search, jobs, cities, onSearch, onCity, onBrowseAll, o
         <Card className="mt-12">
           <h3 className="font-display text-title">Browse by role</h3>
           <p className="mt-4 text-muted-foreground">Pick a field to see every fresher opening in it, newest first.</p>
-          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="-mx-5 mt-6 grid grid-cols-1 md:grid-cols-2 md:gap-x-6">
             {[roles.slice(0, Math.ceil(roles.length / 2)), roles.slice(Math.ceil(roles.length / 2))].map((column, c) => (
-              <ul key={c} className="overflow-hidden rounded-2xl border border-rule">
+              <ul key={c} className="md:[&>li:last-child]:border-b-0 [&>li:last-child]:border-b-0 max-md:[&:first-child>li:last-child]:border-b">
                 {column.map(({ label, q, icon: Icon, blurb, count }) => (
                   <li key={q} className="border-b border-rule last:border-b-0">
                     <button
                       type="button"
                       onClick={() => onSearch(q)}
-                      className="group flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-muted/70"
+                      className="group flex w-full items-center gap-4 rounded-xl px-5 py-4 text-left transition-colors hover:bg-muted/70"
                     >
                       <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
                         <Icon className="size-5" />
