@@ -11,6 +11,10 @@ class JobService:
     def __init__(self, repo: JobRepository):
         self.repo = repo
 
+    @property
+    def data_version(self) -> str:
+        return self.repo.version
+
     def search(self, city: str | None = None, q: str | None = None, fresher_only: bool = True) -> list[Job]:
         """Same results as jobfeed.feed.search(), served from precomputed lists."""
         if city:

@@ -28,7 +28,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title=settings.app_name, version=settings.version, lifespan=lifespan)
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET"],
-                       expose_headers=["X-Total-Count", TRACE_HEADER])
+                       expose_headers=["X-Total-Count", "ETag", TRACE_HEADER])
     app.add_middleware(RequestContextMiddleware)  # added last, so it wraps everything
     register_exception_handlers(app)
     app.include_router(jobs.router)
