@@ -8,10 +8,9 @@
     <meta name="theme-color" content="#7c5cff" />
     <title>firstrole · Fresher jobs</title>
     <script>
-      // Apply the saved or system theme before first paint to avoid a flash.
+      // Light by default. Apply a saved dark choice before first paint to avoid a flash.
       try {
-        var t = localStorage.getItem('firstrole:theme')
-        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark')
+        if (localStorage.getItem('firstrole:theme') === 'dark') document.documentElement.classList.add('dark')
       } catch (e) {}
     </script>
   </head>

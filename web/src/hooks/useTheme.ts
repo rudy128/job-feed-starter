@@ -10,7 +10,7 @@ function initial(): Theme {
   } catch {
     /* ignore */
   }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return 'light' // light by default; dark only when the visitor picks it
 }
 
 export function useTheme() {
