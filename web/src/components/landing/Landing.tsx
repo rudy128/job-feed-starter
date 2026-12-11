@@ -10,6 +10,7 @@ import { fetchHealth, type CityCount, type Job } from '@/lib/api'
 import { ROLES } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 
+import { CityCards } from './CityCards'
 import { Hero } from './Hero'
 
 type Props = {
@@ -195,25 +196,10 @@ export function Landing({ search, jobs, cities, onSearch, onCity, onBrowseAll, o
       </section>
 
       <section id="cities" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-28 sm:px-8 sm:pt-36">
-        <Heading>Work where you want to live.</Heading>
-        <motion.ul {...reveal} className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {cities.map(({ city, count }, i) => (
-            <li key={city}>
-              <button
-                type="button"
-                onClick={() => onCity(city)}
-                className={cn(
-                  'flex h-full w-full flex-col items-start rounded-3xl p-6 text-left transition-transform hover:-translate-y-1',
-                  i === 0 ? 'bg-primary text-primary-foreground' : 'bg-card',
-                )}
-              >
-                <span className={cn(i === 0 ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{city}</span>
-                <span className="tabular mt-6 font-display text-display">{count}</span>
-                <span className={cn('mt-1', i === 0 ? 'text-primary-foreground/80' : 'text-muted-foreground')}>open roles</span>
-              </button>
-            </li>
-          ))}
-        </motion.ul>
+        <Heading>Open roles in your city.</Heading>
+        <motion.div {...reveal} className="mt-12">
+          <CityCards cities={cities} onPick={onCity} />
+        </motion.div>
       </section>
 
       <section id="faq" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-28 sm:px-8 sm:py-36">
