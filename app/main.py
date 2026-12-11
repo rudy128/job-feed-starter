@@ -12,6 +12,7 @@ from app.core.logging import setup_logging
 from app.core.middleware import TRACE_HEADER, RequestContextMiddleware
 from app.data.repository import get_repository
 from app.routes import health, jobs
+from app.routes.docs import API_DESCRIPTION, OPENAPI_TAGS
 
 
 @asynccontextmanager
@@ -25,7 +26,17 @@ async def lifespan(_: FastAPI):
 def create_app() -> FastAPI:
     settings = get_settings()
     setup_logging(settings.log_level, settings.log_json)
-    app = FastAPI(title=settings.app_name, version=settings.version, lifespan=lifespan)
+    app = FastAPI(
+        title=settings.app_name,
+        version=settings.version,
+        summary="Fresher job feed: search, look up and list cities.",
+        description=API_DESCRIPTION,
+        openapi_tags=OPENAPI_TAGS,
+        docs_url="/docs",
+        redoc_url="/redoc",
+        swagger_ui_parameters={"displayRequestDuration": True, "tryItOutEnabled": True},
+        lifespan=lifespan,
+    )
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET"],
                        expose_headers=["X-Total-Count", "ETag", TRACE_HEADER])
