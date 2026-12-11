@@ -12,7 +12,6 @@ import { useCities, useJobs } from '@/hooks/useJobs'
 import { useSearchHistory } from '@/hooks/useSearchHistory'
 import { useTheme } from '@/hooks/useTheme'
 import { fetchJob, type Job } from '@/lib/api'
-import { daysSince } from '@/lib/format'
 
 type View = { results: boolean; q: string; city: string; freshersOnly: boolean; jobId: string | null }
 
@@ -58,12 +57,6 @@ export default function App() {
   // Whole fresher feed, for landing stats, role counts and "more at this company".
   const feed = useJobs({})
   const cities = useCities(true)
-
-  const latest = feed.data[0]?.posted_on
-  const isNew = useCallback(
-    (job: Job) => (latest ? daysSince(job.posted_on) - daysSince(latest) <= 2 : false),
-    [latest],
-  )
 
   // Keep the URL in sync so searches and open jobs can be shared and survive reloads.
   useEffect(() => {
@@ -143,7 +136,13 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <LayoutGroup>
         <div className="flex min-h-svh flex-col">
-          <Header search={results ? searchBar('header') : undefined} onHome={goHome} theme={theme} onToggleTheme={toggle} />
+          <Header
+            search={results ? searchBar('header') : undefined}
+            onHome={goHome}
+            onBrowse={() => goToResults({ q: '', city: '' })}
+            theme={theme}
+            onToggleTheme={toggle}
+          />
           <div className="flex-1">
             <AnimatePresence mode="wait" initial={false}>
               {results ? (
@@ -154,7 +153,6 @@ export default function App() {
                   onCity={setCity}
                   freshersOnly={freshersOnly}
                   onFreshersOnly={setFreshersOnly}
-                  isNew={isNew}
                   onOpen={setSelected}
                   onReset={() => {
                     setInput('')
@@ -168,7 +166,6 @@ export default function App() {
                   search={searchBar('hero')}
                   jobs={feed.data}
                   cities={cities.data}
-                  isNew={isNew}
                   onSearch={(q) => goToResults({ q, city: '' })}
                   onCity={(c) => goToResults({ q: '', city: c })}
                   onBrowseAll={() => goToResults({ q: '', city: '' })}
@@ -177,7 +174,7 @@ export default function App() {
               )}
             </AnimatePresence>
           </div>
-          <Footer />
+          {results && <Footer />}
         </div>
         <JobDrawer job={selected} related={feed.data} onClose={() => setSelected(null)} onOpen={setSelected} />
       </LayoutGroup>

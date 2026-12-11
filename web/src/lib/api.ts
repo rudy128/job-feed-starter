@@ -55,3 +55,9 @@ export function fetchCities(freshersOnly = true, signal?: AbortSignal) {
 export function fetchJob(id: string, signal?: AbortSignal) {
   return get<Job>(`/jobs/${encodeURIComponent(id)}`, signal)
 }
+
+export type Health = { status: string; jobs_loaded: number; data_version: string }
+
+export function fetchHealth(signal?: AbortSignal) {
+  return get<Health>('/health', signal)
+}

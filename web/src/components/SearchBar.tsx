@@ -70,7 +70,7 @@ export function SearchBar({ value, onChange, onSubmit, history, onRemoveHistory,
     <motion.div
       layoutId="search-bar"
       transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-      className={cn('relative w-full', hero ? 'max-w-2xl' : 'max-w-xl')}
+      className={cn('relative w-full', hero ? 'max-w-none' : 'max-w-xl')}
     >
       <form
         role="search"
@@ -79,12 +79,11 @@ export function SearchBar({ value, onChange, onSubmit, history, onRemoveHistory,
           submit(value)
         }}
         className={cn(
-          'group relative flex items-center gap-2 border bg-background/90 backdrop-blur-xl transition-shadow',
-          'focus-within:border-foreground/20 focus-within:ring-4 focus-within:ring-brand/15',
-          hero
-            ? 'rounded-2xl p-2 pl-5 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.25)]'
-            : 'rounded-xl p-1 pl-3.5 shadow-sm',
-          showList && 'rounded-b-none',
+          'group relative flex items-center gap-2 border border-input bg-card text-foreground transition-shadow',
+          'focus-within:border-ink focus-within:ring-4 focus-within:ring-ink/15',
+          hero ? 'rounded-xl border-transparent p-1.5 pl-4 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.45)]' : 'rounded-lg p-1 pl-3',
+          // The hero bar sits low on the screen, so its suggestions open upward.
+          showList && (hero ? 'rounded-t-none' : 'rounded-b-none'),
         )}
       >
         <Search className={cn('shrink-0 text-muted-foreground', hero ? 'size-5' : 'size-4')} aria-hidden />
@@ -100,7 +99,7 @@ export function SearchBar({ value, onChange, onSubmit, history, onRemoveHistory,
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
-          placeholder={hero ? 'Try "analyst" or "intern"' : 'Search roles'}
+          placeholder={hero ? 'Try "analyst"' : 'Search roles'}
           aria-label="Search roles"
           role="combobox"
           aria-expanded={showList}
@@ -111,7 +110,7 @@ export function SearchBar({ value, onChange, onSubmit, history, onRemoveHistory,
           enterKeyHint="search"
           className={cn(
             'min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground/70',
-            hero ? 'h-12 text-lg' : 'h-9 text-sm',
+            hero ? 'h-11' : 'h-9',
           )}
         />
         {value && (
@@ -127,7 +126,7 @@ export function SearchBar({ value, onChange, onSubmit, history, onRemoveHistory,
             <X className="size-4" />
           </button>
         )}
-        <Button type="submit" size={hero ? 'lg' : 'sm'} className={cn(hero ? 'h-12 rounded-xl px-6' : 'rounded-lg')}>
+        <Button type="submit" size={hero ? 'lg' : 'sm'} className={cn(hero ? 'h-11 rounded-lg px-5' : 'h-9 rounded-md px-3')}>
           <span className={cn(!hero && 'sr-only sm:not-sr-only')}>Search</span>
           <ArrowRight className="size-4" />
         </Button>
@@ -139,18 +138,16 @@ export function SearchBar({ value, onChange, onSubmit, history, onRemoveHistory,
             id={listId}
             role="listbox"
             aria-label="Recent searches"
-            initial={{ opacity: 0, y: -6 }}
+            initial={{ opacity: 0, y: hero ? 6 : -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
+            exit={{ opacity: 0, y: hero ? 6 : -6 }}
             transition={{ duration: 0.15 }}
             className={cn(
-              'absolute inset-x-0 top-full z-50 overflow-hidden border border-t-0 bg-popover py-1.5 shadow-xl',
-              hero ? 'rounded-b-2xl' : 'rounded-b-xl',
+              'absolute inset-x-0 z-50 overflow-hidden border border-input bg-popover py-1 text-popover-foreground shadow-[0_20px_40px_-16px_rgb(0_0_0/0.35)]',
+              hero ? 'bottom-full rounded-t-xl border-b-0 border-transparent' : 'top-full rounded-b-lg border-t-0',
             )}
           >
-            <li className="px-4 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-              Recent searches
-            </li>
+            <li className="px-4 pb-1 pt-2 text-muted-foreground">Recent searches</li>
             {suggestions.map((term, i) => (
               <li
                 key={term}
@@ -165,8 +162,8 @@ export function SearchBar({ value, onChange, onSubmit, history, onRemoveHistory,
                 }}
                 className={cn(
                   'group/item flex cursor-pointer items-center gap-3 px-4 text-left',
-                  hero ? 'py-2.5 text-base' : 'py-2 text-sm',
-                  i === active && 'bg-muted',
+                  'py-2.5',
+                  i === active && 'bg-accent',
                 )}
               >
                 <Clock className="size-4 shrink-0 text-muted-foreground" aria-hidden />

@@ -1,14 +1,13 @@
-import { BarChart3, Code2, Handshake, Megaphone, Palette, Rocket, Server, Trophy } from 'lucide-react'
-import type { ComponentType } from 'react'
+import { BarChart3, Code2, Handshake, Megaphone, Palette, Rocket, Server, Trophy, type LucideIcon } from 'lucide-react'
 
 /** Each role maps to a title search, which is what the API supports. */
-export const ROLES: { label: string; q: string; icon: ComponentType<{ className?: string }>; blurb: string }[] = [
-  { label: 'Engineering', q: 'engineer', icon: Server, blurb: 'Backend and software roles' },
-  { label: 'Frontend', q: 'developer', icon: Code2, blurb: 'Build what people click' },
-  { label: 'Data', q: 'analyst', icon: BarChart3, blurb: 'Dashboards, SQL, insight' },
-  { label: 'Design', q: 'designer', icon: Palette, blurb: 'Visual and graphic design' },
-  { label: 'Product', q: 'product', icon: Rocket, blurb: 'Associate PM tracks' },
-  { label: 'Marketing', q: 'marketing', icon: Megaphone, blurb: 'Campaigns and growth' },
-  { label: 'Sales', q: 'sales', icon: Trophy, blurb: 'Close your first deal' },
-  { label: 'Business', q: 'business', icon: Handshake, blurb: 'Partnerships and BD' },
+export const ROLES: { label: string; q: string; icon: LucideIcon; blurb: string }[] = [
+  { label: 'Engineering', q: 'engineer', icon: Server, blurb: 'Backend and software engineer roles' },
+  { label: 'Frontend', q: 'developer', icon: Code2, blurb: 'Frontend developer roles' },
+  { label: 'Data', q: 'analyst', icon: BarChart3, blurb: 'Data analyst roles' },
+  { label: 'Design', q: 'designer', icon: Palette, blurb: 'Graphic and visual design' },
+  { label: 'Product', q: 'product', icon: Rocket, blurb: 'Associate product manager tracks' },
+  { label: 'Marketing', q: 'marketing', icon: Megaphone, blurb: 'Marketing internships' },
+  { label: 'Sales', q: 'sales', icon: Trophy, blurb: 'Sales executive roles' },
+  { label: 'Business', q: 'business', icon: Handshake, blurb: 'Business development associates' },
 ]

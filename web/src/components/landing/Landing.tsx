@@ -1,86 +1,224 @@
 import { motion } from 'motion/react'
-import { ArrowRight } from 'lucide-react'
-import { useMemo, type ReactNode } from 'react'
+import { ArrowRight, ChevronRight } from 'lucide-react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
-import { JobCard } from '@/components/jobs/JobCard'
+import { Footer } from '@/components/Footer'
+import { JobRow } from '@/components/jobs/JobRow'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
-import type { CityCount, Job } from '@/lib/api'
+import { fetchHealth, type CityCount, type Job } from '@/lib/api'
+import { ROLES } from '@/lib/roles'
+import { cn } from '@/lib/utils'
 
-import { CityGrid } from './CityGrid'
-import { CompanyMarquee } from './CompanyMarquee'
 import { Hero } from './Hero'
-import { RoleGrid } from './RoleGrid'
-import { Section } from './Section'
 
 type Props = {
   search: ReactNode
   jobs: Job[]
   cities: CityCount[]
-  isNew: (job: Job) => boolean
   onSearch: (q: string) => void
   onCity: (city: string) => void
   onBrowseAll: () => void
   onOpen: (job: Job) => void
 }
 
-export function Landing({ search, jobs, cities, isNew, onSearch, onCity, onBrowseAll, onOpen }: Props) {
-  const companies = useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const j of jobs) counts.set(j.company, (counts.get(j.company) ?? 0) + 1)
-    return [...counts].sort((a, b) => b[1] - a[1])
-  }, [jobs])
+const reveal = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-80px' },
+  transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+} as const
 
-  const stats = jobs.length ? { jobs: jobs.length, companies: companies.length, cities: cities.length } : null
+function Heading({ children }: { children: ReactNode }) {
+  return (
+    <motion.h2 {...reveal} className="mx-auto max-w-3xl text-balance text-center font-display text-display text-muted-foreground">
+      {children}
+    </motion.h2>
+  )
+}
+
+function Card({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <motion.div {...reveal} className={cn('rounded-3xl bg-card p-6 sm:p-10', className)}>
+      {children}
+    </motion.div>
+  )
+}
+
+const FAQ = [
+  {
+    q: 'What counts as a fresher role?',
+    a: 'Any post that accepts zero or one year of experience. Ranges are judged by their lowest number, so "0-2 yrs" and "1-3 years" both count. Posts asking for 2+ years are left out unless you turn on experienced roles.',
+  },
+  {
+    q: 'How are reposts removed?',
+    a: 'The same job often appears twice with different capitalisation or a tracking link. We compare company, title, city and the link with tracking parameters stripped, and keep one copy.',
+  },
+  {
+    q: 'Why does a city look different from the post?',
+    a: 'City names are unified, so "bangalore" becomes Bengaluru, Gurgaon becomes Gurugram and Navi Mumbai is grouped with Mumbai. Searching any spelling finds the same jobs.',
+  },
+  {
+    q: 'Where does Apply take me?',
+    a: 'Straight to the original post on the company’s site, in a new tab. firstrole does not collect applications.',
+  },
+  {
+    q: 'Does firstrole remember my searches?',
+    a: 'Your recent searches are saved in this browser only, so they show up as suggestions while you type. You can remove any of them from the list.',
+  },
+]
+
+export function Landing({ search, jobs, cities, onSearch, onCity, onBrowseAll, onOpen }: Props) {
+  const [unique, setUnique] = useState<number | null>(null)
+  useEffect(() => {
+    const ctrl = new AbortController()
+    fetchHealth(ctrl.signal)
+      .then(({ data }) => setUnique(data.jobs_loaded))
+      .catch(() => {})
+    return () => ctrl.abort()
+  }, [])
+
+  const roles = useMemo(
+    () => ROLES.map((r) => ({ ...r, count: jobs.filter((j) => j.title.toLowerCase().includes(r.q)).length })),
+    [jobs],
+  )
+  const stats = [
+    { n: jobs.length || null, label: 'roles that accept zero to one year of experience' },
+    { n: unique, label: 'unique posts after merging reposts' },
+    { n: cities.length || null, label: 'locations, including remote work' },
+  ]
 
   return (
     <motion.main initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
-      <Hero search={search} stats={stats} latest={jobs[0]?.posted_on ?? null} onQuickSearch={onSearch} />
-      <CompanyMarquee companies={companies} />
+      <Hero search={search} latest={jobs[0]} onOpen={onOpen} />
 
-      <Section
-        eyebrow="Newest first"
-        title="Just posted"
-        action={
-          <Button variant="ghost" onClick={onBrowseAll} className="group">
-            See all {jobs.length} roles <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
-          </Button>
-        }
-      >
-        <div className="grid gap-3 md:grid-cols-2">
-          {jobs.slice(0, 6).map((job, i) => (
-            <JobCard key={job.id} job={job} index={i} isNew={isNew(job)} onOpen={onOpen} />
+      <section className="mx-auto max-w-6xl px-4 pt-28 sm:px-8 sm:pt-36">
+        <Heading>Most job boards bury freshers.</Heading>
+        <motion.ul {...reveal} className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-3">
+          {stats.map(({ n, label }) => (
+            <li key={label} className="rounded-2xl bg-card p-6">
+              <p className="tabular font-display text-title">{n ?? '…'}</p>
+              <p className="mt-2 text-muted-foreground">{label}</p>
+            </li>
           ))}
-        </div>
-      </Section>
+        </motion.ul>
 
-      <Section eyebrow="Browse by role" title="Find your lane">
-        <RoleGrid jobs={jobs} onPick={onSearch} />
-      </Section>
+        <Card className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-16">
+          <h3 className="font-display text-title">Only roles you can actually apply to</h3>
+          <div className="space-y-4 text-muted-foreground">
+            <p className="font-semibold text-foreground">Senior roles and duplicates stay out of your way</p>
+            <p>
+              Every post is read for the experience it asks for. “0-2 yrs” counts as a fresher role, “2+ years” does not. Reposts with a
+              different capitalisation or tracking link are merged, and city spellings are unified, so each opening shows up once.
+            </p>
+          </div>
+        </Card>
 
-      <Section eyebrow="Browse by city" title="Work where you want">
-        <CityGrid cities={cities} onPick={onCity} />
-      </Section>
+        <Card className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-16">
+          <div>
+            <h3 className="font-display text-title">Newest roles, first</h3>
+            <p className="mt-4 text-muted-foreground">
+              The feed is sorted by posting date, so the freshest openings are always at the top. Tap any role to see its details and
+              apply on the company’s own site.
+            </p>
+            <Button onClick={onBrowseAll} className="mt-8 h-11 rounded-lg px-5">
+              See all {jobs.length || ''} roles <ArrowRight className="size-4" />
+            </Button>
+          </div>
+          <div className="overflow-hidden rounded-2xl border border-rule">
+            <div className="flex items-center justify-between border-b border-rule bg-muted/60 px-5 py-3">
+              <span className="font-semibold">Just posted</span>
+              <span className="text-muted-foreground">Newest first</span>
+            </div>
+            <ul>
+              {jobs.slice(0, 5).map((job, i) => (
+                <JobRow key={job.id} job={job} index={i} onOpen={onOpen} />
+              ))}
+            </ul>
+          </div>
+        </Card>
+      </section>
 
-      <section className="px-4 pb-20">
-        <motion.div
-          initial={{ opacity: 0, y: 24, scale: 0.98 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-foreground px-6 py-14 text-center text-background sm:px-12"
-        >
-          <div aria-hidden className="absolute -left-20 -top-20 size-72 rounded-full bg-brand/40 blur-3xl" />
-          <div aria-hidden className="absolute -bottom-24 -right-16 size-72 rounded-full bg-brand-2/40 blur-3xl" />
-          <h2 className="relative text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            Every role here takes <span className="font-serif font-normal italic">zero to one</span> year of experience.
-          </h2>
-          <p className="relative mx-auto mt-3 max-w-lg text-background/70">
-            We read “0-2 yrs” as zero, merge reposts, and fix city names, so the list stays short and honest.
+      <section id="roles" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-28 sm:px-8 sm:pt-36">
+        <Heading>Find roles that fit your degree.</Heading>
+        <Card className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-16">
+          <div>
+            <h3 className="font-display text-title">Browse by role</h3>
+            <p className="mt-4 text-muted-foreground">Pick a field to see every fresher opening in it, newest first.</p>
+          </div>
+          <ul className="grid grid-cols-1 gap-1">
+            {roles.map(({ label, q, icon: Icon, blurb, count }) => (
+              <li key={q}>
+                <button
+                  type="button"
+                  onClick={() => onSearch(q)}
+                  className="group flex w-full items-center gap-4 rounded-xl p-2 text-left transition-colors hover:bg-muted/70"
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+                    <Icon className="size-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{label}</span>
+                    <span className="block truncate text-muted-foreground">{blurb}</span>
+                  </span>
+                  <span className="tabular text-muted-foreground">{count}</span>
+                  <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </section>
+
+      <section id="cities" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-28 sm:px-8 sm:pt-36">
+        <Heading>Work where you want to live.</Heading>
+        <motion.ul {...reveal} className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {cities.map(({ city, count }, i) => (
+            <li key={city}>
+              <button
+                type="button"
+                onClick={() => onCity(city)}
+                className={cn(
+                  'flex h-full w-full flex-col items-start rounded-3xl p-6 text-left transition-transform hover:-translate-y-1',
+                  i === 0 ? 'bg-primary text-primary-foreground' : 'bg-card',
+                )}
+              >
+                <span className={cn(i === 0 ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{city}</span>
+                <span className="tabular mt-6 font-display text-display">{count}</span>
+                <span className={cn('mt-1', i === 0 ? 'text-primary-foreground/80' : 'text-muted-foreground')}>open roles</span>
+              </button>
+            </li>
+          ))}
+        </motion.ul>
+      </section>
+
+      <section id="faq" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-28 sm:px-8 sm:py-36">
+        <Heading>Questions about firstrole</Heading>
+        <Card className="mt-12 py-2 sm:py-4">
+          <Accordion type="single" collapsible>
+            {FAQ.map(({ q, a }) => (
+              <AccordionItem key={q} value={q} className="border-rule">
+                <AccordionTrigger className="py-5 text-body hover:no-underline">{q}</AccordionTrigger>
+                <AccordionContent className="pb-5 text-body text-muted-foreground">{a}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </Card>
+      </section>
+
+      <section className="bg-primary text-primary-foreground">
+        <div className="mx-auto max-w-7xl px-4 pb-6 pt-24 sm:px-8 sm:pt-28">
+          <motion.h2 {...reveal} className="max-w-3xl text-balance font-display text-display">
+            Your first role is one search away.
+          </motion.h2>
+          <p className="mt-5 max-w-xl text-primary-foreground/85">
+            Search by role or city, open a job to see the details, and apply on the company’s own site.
           </p>
-          <Button size="lg" variant="secondary" onClick={onBrowseAll} className="relative mt-7 h-12 rounded-xl px-6">
+          <Button onClick={onBrowseAll} className="mt-8 h-11 rounded-lg bg-white px-5 text-foreground hover:bg-white/90">
             Browse all roles <ArrowRight className="size-4" />
           </Button>
-        </motion.div>
+        </div>
+        <Footer onDark />
       </section>
     </motion.main>
   )
