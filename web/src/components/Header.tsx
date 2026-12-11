@@ -34,7 +34,7 @@ export function Header({ search, onHome, onBrowse, theme, onToggleTheme }: Props
         solid ? 'border-b border-rule bg-background/95 backdrop-blur-sm' : 'bg-transparent',
       )}
     >
-      <div className={cn('mx-auto flex h-18 max-w-7xl items-center gap-6 px-4 sm:px-8', onPhoto ? 'text-white' : 'text-foreground')}>
+      <div className={cn('flex h-18 w-full items-center gap-6 px-4 sm:px-8 lg:px-16', onPhoto ? 'text-white' : 'text-foreground')}>
         <button type="button" onClick={onHome} aria-label="firstrole home" className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">
           {search ? (
             <>

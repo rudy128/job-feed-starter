@@ -14,23 +14,27 @@ const ease = [0.16, 1, 0.3, 1] as const
 
 export function Hero({ search, latest, onOpen }: Props) {
   return (
-    <section id="hero" className="relative isolate flex min-h-svh items-end">
-      {/* Mirrored so she sits on the right and the copy has the left side. */}
-      <img
-        src={hero1800}
-        srcSet={`${hero1200} 1200w, ${hero1800} 1800w, ${hero2400} 2400w`}
-        sizes="100vw"
-        alt="A young woman smiling at her laptop"
-        fetchPriority="high"
-        className="absolute inset-0 -z-20 size-full -scale-x-100 object-cover object-[35%_30%]"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(12_16_20/0.78)_0%,rgb(12_16_20/0.35)_45%,rgb(12_16_20/0.15)_100%)] md:bg-[linear-gradient(to_right,rgb(12_16_20/0.72)_0%,rgb(12_16_20/0.35)_50%,rgb(12_16_20/0)_75%)]"
-      />
+    <section id="hero" className="relative isolate z-10 flex min-h-svh items-end">
+      {/* The photo is pre-mirrored so she faces in from the right. On wide
+          screens it is enlarged from the left edge, pushing her to the right
+          and the laptop past the copy column. */}
+      <motion.div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
+        <img
+          src={hero1800}
+          srcSet={`${hero1200} 1200w, ${hero1800} 1800w, ${hero2400} 2400w`}
+          sizes="125vw"
+          fetchPriority="high"
+          alt=""
+          className="size-full object-cover object-[68%_30%] lg:origin-[0%_20%] lg:scale-[1.15] lg:object-left lg:[@media(min-aspect-ratio:16/9)]:scale-[1.3]"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[linear-gradient(to_top,rgb(12_16_20/0.78)_0%,rgb(12_16_20/0.35)_45%,rgb(12_16_20/0.15)_100%)] lg:bg-[linear-gradient(to_right,rgb(12_16_20/0.72)_0%,rgb(12_16_20/0.35)_50%,rgb(12_16_20/0)_75%)]"
+        />
+      </motion.div>
 
-      <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-32 sm:px-8 md:pb-20">
-        <div className="max-w-2xl text-white">
+      <motion.div className="w-full px-4 pb-16 pt-32 sm:px-8 lg:px-16 lg:pb-20">
+        <div className="max-w-xl text-white lg:max-w-[min(34rem,calc(34vw-5rem))]">
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -56,7 +60,7 @@ export function Hero({ search, latest, onOpen }: Props) {
             {search}
           </motion.div>
         </div>
-      </div>
+      </motion.div>
 
       {latest && (
         <motion.button
@@ -65,7 +69,7 @@ export function Hero({ search, latest, onOpen }: Props) {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease, delay: 0.6 }}
-          className="group absolute bottom-10 right-8 hidden w-80 rounded-2xl bg-white/90 p-5 text-left text-foreground shadow-[0_20px_50px_-20px_rgb(0_0_0/0.5)] backdrop-blur-md transition-transform hover:-translate-y-1 lg:block"
+          className="group absolute bottom-10 right-14 hidden w-80 rounded-2xl bg-white/90 p-5 text-left text-foreground shadow-[0_20px_50px_-20px_rgb(0_0_0/0.5)] backdrop-blur-md transition-transform hover:-translate-y-1 xl:block"
         >
           <span className="flex items-center justify-between text-muted-foreground">
             Just posted
