@@ -10,7 +10,7 @@ from loguru import logger
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
-from app.core.middleware import TRACE_HEADER, RequestContextMiddleware
+from app.core.middleware import TRACE_HEADER, HeadAsGetMiddleware, RequestContextMiddleware
 from app.data.repository import get_repository
 from app.routes import health, jobs
 from app.routes.docs import API_DESCRIPTION, OPENAPI_TAGS
@@ -41,6 +41,7 @@ def create_app() -> FastAPI:
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET"],
                        expose_headers=["X-Total-Count", "ETag", TRACE_HEADER])
+    app.add_middleware(HeadAsGetMiddleware)
     app.add_middleware(RequestContextMiddleware)  # added last, so it wraps everything
     register_exception_handlers(app)
     app.include_router(jobs.router)

@@ -68,3 +68,23 @@ class RequestContextMiddleware:
             level = "ERROR" if status >= 500 else "WARNING" if status >= 400 else "INFO"
             logger.log(level, "request finished", status=status, duration_ms=duration_ms, **request)
             trace_id_var.reset(token)
+
+
+class HeadAsGetMiddleware:
+    """Answer HEAD like GET without the body. FastAPI routes only register GET, and
+    uptime checks and CDNs send HEAD."""
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["method"] != "HEAD":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_headers_only(message: Message) -> None:
+            if message["type"] == "http.response.body":
+                message = {**message, "body": b""}
+            await send(message)
+
+        await self.app({**scope, "method": "GET"}, receive, send_headers_only)

@@ -51,3 +51,10 @@ def test_api_matches_library_search_on_real_data(real_client, params):
     expected = [j["id"] for j in search(load("data/jobs.json"), params.get("city"), params.get("q"),
                                         params.get("fresher_only", True))]
     assert ids(real_client.get("/jobs", params=params)) == expected
+
+
+def test_head_returns_get_headers_without_body(client):
+    get, head = client.get("/jobs"), client.head("/jobs")
+    assert head.status_code == 200 and head.content == b""
+    assert head.headers["x-total-count"] == get.headers["x-total-count"]
+    assert client.head("/health").status_code == 200
