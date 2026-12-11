@@ -1,5 +1,6 @@
 """Tiny job feed for freshers. Read data/jobs.json, clean it, and filter it."""
 import json, re
+from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 CITY_ALIASES = {"bangalore": "Bengaluru", "gurgaon": "Gurugram", "delhi": "New Delhi", "navi mumbai": "Mumbai"}
 
@@ -24,11 +25,20 @@ def is_fresher(job):
     y = min_years(job["experience"])
     return y is not None and y <= 1
 
+def canonical_url(url):
+    """Drop utm_* tracking params and the fragment so reposts share one URL."""
+    parts = urlsplit(url.strip())
+    query = [(k, v) for k, v in parse_qsl(parts.query) if not k.lower().startswith("utm_")]
+    return urlunsplit((parts.scheme, parts.netloc.lower(), parts.path, urlencode(query), ""))
+
 def dedupe(jobs):
-    """Remove the same post listed twice (same company + title + city)."""
+    """Remove the same post listed twice: same company, title, city and URL,
+    ignoring case, city aliases and tracking params. Posts that share
+    company/title/city but have their own URL are different openings."""
     seen, out = set(), []
     for j in jobs:
-        k = (j["company"], j["title"], j["city"])
+        k = (j["company"].strip().lower(), j["title"].strip().lower(),
+             normalize_city(j["city"]).lower(), canonical_url(j.get("url", "")))
         if k not in seen:
             seen.add(k)
             out.append(j)
