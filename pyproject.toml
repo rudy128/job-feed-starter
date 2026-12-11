@@ -2,11 +2,19 @@
 name = "jobfeed"
 version = "1.0.0"
 description = "Fresher job feed: cleaning library, FastAPI service and a static page."
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.115",
     "loguru>=0.7",
 ]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# Only the Python packages; web/, data/ and public/ are not part of the wheel.
+[tool.setuptools.packages.find]
+include = ["jobfeed*", "app*"]
 
 [dependency-groups]
 dev = [
