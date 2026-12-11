@@ -9,6 +9,8 @@ class ErrorBody(BaseModel):
     message: str = Field(examples=["Not Found"])
     details: Any = Field(None, examples=["No job with id 'J999'"])
     metadata: dict[str, Any] | None = None
+    trace_id: str = Field(description="Same value as the X-Trace-ID header. Search the logs for it.",
+                          examples=["4bf92f3577b34da6a3ce929d0e0e4736"])
 
 
 class ErrorResponse(BaseModel):

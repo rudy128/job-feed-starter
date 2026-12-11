@@ -5,7 +5,10 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from loguru import logger
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.core.context import current_trace_id
 
 
 class JobFeedHTTPException(HTTPException):
@@ -49,7 +52,11 @@ class JobFeedHTTPException(HTTPException):
 
 
 def error_response(exc: JobFeedHTTPException) -> JSONResponse:
-    return JSONResponse(status_code=exc.status_code, content=exc.detail, headers=exc.headers)
+    """Adds the trace_id so a client can quote it and we can find the request in the logs."""
+    error = exc.detail["error"]
+    logger.warning("error response", code=exc.status_code, error_message=exc.message, details=exc.details)
+    return JSONResponse(status_code=exc.status_code, content={"error": {**error, "trace_id": current_trace_id()}},
+                        headers=exc.headers)
 
 
 async def _app_error(_: Request, exc: JobFeedHTTPException) -> JSONResponse:

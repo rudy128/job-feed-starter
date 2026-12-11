@@ -1,5 +1,6 @@
 """Business rules for searching jobs. No HTTP here."""
 from fastapi import Depends
+from loguru import logger
 
 from app.data.repository import JobRepository, get_repository
 from app.models.job import CityCount, Job
@@ -19,7 +20,8 @@ class JobService:
             pool = self.repo.freshers if fresher_only else self.repo.jobs
         if q:
             needle = q.lower()
-            return [j for j in pool if needle in j.title.lower()]
+            pool = [j for j in pool if needle in j.title.lower()]
+        logger.debug("search", city=city, q=q, fresher_only=fresher_only, matches=len(pool))
         return list(pool)
 
     def get(self, job_id: str) -> Job | None:

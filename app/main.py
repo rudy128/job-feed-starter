@@ -4,25 +4,32 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from loguru import logger
 
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
+from app.core.logging import setup_logging
+from app.core.middleware import TRACE_HEADER, RequestContextMiddleware
 from app.data.repository import get_repository
 from app.routes import health, jobs
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    settings = get_settings()
+    logger.info("startup", version=settings.version, environment=settings.environment)
     get_repository()  # load and clean the data before the first request
     yield
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    setup_logging(settings.log_level, settings.log_json)
     app = FastAPI(title=settings.app_name, version=settings.version, lifespan=lifespan)
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET"],
-                       expose_headers=["X-Total-Count"])
+                       expose_headers=["X-Total-Count", TRACE_HEADER])
+    app.add_middleware(RequestContextMiddleware)  # added last, so it wraps everything
     register_exception_handlers(app)
     app.include_router(jobs.router)
     app.include_router(health.router)
