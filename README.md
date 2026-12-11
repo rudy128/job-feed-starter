@@ -72,13 +72,13 @@ public/          local build of web/ (`pnpm build:local`), served by uvicorn (no
 
 ## Deploy
 
-Two Vercel projects from the same repo:
+One Vercel project with two services (Vercel Services, currently in Beta), defined in `vercel.json`:
 
-| Project | Root directory | Settings |
+| Service | Root | Public paths |
 | --- | --- | --- |
-| Backend | repo root | Framework: FastAPI (auto-detected from `app/main.py`). Installs from `pyproject.toml` + `uv.lock`; `vercel.json` bundles `data/` with the function. Optional: `CORS_ORIGINS=https://<frontend-domain>`. |
-| Frontend | `web` | Framework: Vite. Env: `VITE_API_URL=https://<backend-domain>`. `web/vercel.json` sends every path to `index.html` so the 404 page works. |
+| `api` (FastAPI) | repo root | `/jobs`, `/jobs/{id}`, `/cities`, `/health`, `/docs`, `/redoc`, `/openapi.json` |
+| `web` (Vite) | `web/` | everything else; unknown paths load the app, which shows its 404 page |
 
-Redeploy the frontend after changing `VITE_API_URL`, since Vite bakes it in at build time.
+Import the repo in Vercel and deploy; no environment variables are needed. The frontend calls the API on the same domain, so `VITE_API_URL` stays empty. Set it only if the API lives on another domain. `vercel dev` runs both services locally. There are no service bindings, because neither service calls the other from server code.
 
 See `ISSUE.md` for the task and `NOTES.md` for what changed.
