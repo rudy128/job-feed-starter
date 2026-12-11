@@ -1,6 +1,6 @@
-import { motion } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 
 import hero1200 from '@/assets/hero/hero-1200.webp'
 import hero1800 from '@/assets/hero/hero-1800.webp'
@@ -12,13 +12,29 @@ type Props = { search: ReactNode; latest: Job | undefined; onOpen: (job: Job) =>
 
 const ease = [0.16, 1, 0.3, 1] as const
 
+const HEADER = 72
+
 export function Hero({ search, latest, onOpen }: Props) {
+  const ref = useRef<HTMLElement>(null)
+  const reduce = useReducedMotion()
+  // 0 at the top of the page, 1 once the hero has scrolled a third of the way out.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const t = useTransform(scrollYProgress, [0, 0.35], [0, 1], { clamp: true })
+  // As you scroll, the full-bleed photo tucks under the header and becomes an inset rounded card.
+  const clipPath = useTransform(t, (v) => {
+    if (reduce) return 'none'
+    const side = (typeof window !== 'undefined' && window.innerWidth < 640 ? 12 : 32) * v
+    return `inset(${HEADER * v}px ${side}px 0px ${side}px round ${24 * v}px)`
+  })
+  // The copy drifts down a little, so it scrolls slower than the page.
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 60])
+
   return (
-    <section id="hero" className="relative isolate z-10 flex min-h-svh items-end">
+    <section ref={ref} id="hero" className="relative isolate z-10 flex min-h-svh items-end">
       {/* The photo is pre-mirrored so she faces in from the right. On wide
           screens it is enlarged from the left edge, pushing her to the right
           and the laptop past the copy column. */}
-      <motion.div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
+      <motion.div aria-hidden style={{ clipPath }} className="absolute inset-0 -z-10 overflow-hidden">
         <img
           src={hero1800}
           srcSet={`${hero1200} 1200w, ${hero1800} 1800w, ${hero2400} 2400w`}
@@ -33,7 +49,7 @@ export function Hero({ search, latest, onOpen }: Props) {
         />
       </motion.div>
 
-      <motion.div className="w-full px-4 pb-16 pt-32 sm:px-8 lg:px-16 lg:pb-20">
+      <motion.div style={{ y: copyY }} className="w-full px-4 pb-16 pt-32 sm:px-8 lg:px-16 lg:pb-20">
         <div className="max-w-xl text-white lg:max-w-[min(34rem,calc(34vw-5rem))]">
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
