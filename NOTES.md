@@ -1,6 +1,10 @@
 # Notes
 
-**Broke.** `normalize_city` looked up aliases before lowercasing, so "Bangalore" and "Gurgaon" never mapped. `min_years` took the last number, so "0-2 yrs" read as 2 and freshers dropped out. `dedupe` compared raw strings, so "DATA ANALYST" in "pune" with `?utm_source=feed` survived. `pytest -q` couldn't import the package at all.
-**Changed.** Lowercase alias lookup, minimum of the numbers, and a dedupe key of lowercased company and title, alias-normalized city, and the URL without `utm_*`. That leaves 300 unique posts, 206 for freshers. Added `search()` and a FastAPI app (`GET /jobs` plus detail, cities and health) with one error shape, loguru logs keyed by trace id, ETag/CDN caching and Swagger docs. The frontend is a Vite + React + shadcn job board in `web/` that reads the API.
-**Threw away.** Deduping on company/title/city alone, like the old docstring said. On this data it deletes 69 real openings that have their own URL, date and experience. Also my first stdlib `http.server` endpoint, and the page's JS copy of the cleaning rules once it could call the API.
-**Left alone.** Some "Senior Software Engineer" posts are tagged Fresher or Internship. That looks like bad data, but filtering on titles would be a guess, so they stay in the feed.
+- Broke: `normalize_city` looked up aliases before lowercasing, so "Bangalore" never mapped.
+- Broke: `min_years` took the last number, so "0-2 yrs" read as 2 and freshers dropped out.
+- Broke: `dedupe` compared raw strings, so case and `?utm_source` reposts survived.
+- Changed: lowercase alias lookup, lowest number wins, dedupe on company/title/city plus the URL without `utm_*`.
+- Result: 325 posts, 300 unique, 206 fresher roles.
+- Added: `search()`, a FastAPI `GET /jobs` with Swagger docs, and a Vite + React page in `web/`.
+- Threw away: company/title/city-only dedupe (it deleted 69 real openings) and my first stdlib server.
+- Left alone: some "Senior" titles are tagged Fresher; filtering on titles would be a guess.
