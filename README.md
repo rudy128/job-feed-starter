@@ -4,10 +4,11 @@ A small Python job feed. `jobfeed/feed.py` cleans `data/jobs.json` (325 fictiona
 
 ## Setup and tests
 
+Dependencies are managed with [uv](https://docs.astral.sh/uv/). `uv sync` creates `.venv` with Python 3.12 and the dev tools.
+
 ```sh
-python3 -m venv .venv && . .venv/bin/activate
-pip install -e '.[dev]'
-pytest -q
+uv sync
+uv run pytest -q
 ```
 
 ## API

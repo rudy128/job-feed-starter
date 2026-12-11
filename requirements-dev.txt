@@ -1,4 +1,0 @@
--r requirements.txt
-pytest==9.2.0
-httpx==0.29.0
-uvicorn==0.56.0

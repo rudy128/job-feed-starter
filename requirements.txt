@@ -1,3 +1,0 @@
-# Runtime deps, pinned for Vercel. Dev deps live in pyproject.toml [dev].
-fastapi==0.167.0
-loguru==0.8.0
