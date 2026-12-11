@@ -8,13 +8,13 @@ import hero2400 from '@/assets/hero/hero-2400.webp'
 import type { Job } from '@/lib/api'
 import { timeAgo } from '@/lib/format'
 
-type Props = { search: ReactNode; latest: Job | undefined; onOpen: (job: Job) => void }
+type Props = { search: ReactNode; ready: boolean; latest: Job | undefined; onOpen: (job: Job) => void }
 
 const ease = [0.16, 1, 0.3, 1] as const
 
 const HEADER = 72
 
-export function Hero({ search, latest, onOpen }: Props) {
+export function Hero({ search, ready, latest, onOpen }: Props) {
   const ref = useRef<HTMLElement>(null)
   const reduce = useReducedMotion()
   // 0 at the top of the page, 1 once the hero has scrolled a third of the way out.
@@ -53,7 +53,7 @@ export function Hero({ search, latest, onOpen }: Props) {
         <div className="max-w-xl text-white lg:max-w-[min(34rem,calc(34vw-5rem))]">
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.8, ease }}
             className="text-balance font-display text-display"
           >
@@ -61,7 +61,7 @@ export function Hero({ search, latest, onOpen }: Props) {
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.7, ease, delay: 0.15 }}
             className="mt-5 max-w-xl text-pretty text-white/85"
           >
@@ -69,7 +69,7 @@ export function Hero({ search, latest, onOpen }: Props) {
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={ready ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.7, ease, delay: 0.3 }}
             className="relative z-20 mt-8 max-w-xl"
           >
@@ -83,7 +83,7 @@ export function Hero({ search, latest, onOpen }: Props) {
           type="button"
           onClick={() => onOpen(latest)}
           initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={ready ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: 0.7, ease, delay: 0.6 }}
           className="group absolute bottom-10 right-14 hidden w-80 rounded-2xl bg-white/90 p-5 text-left text-foreground shadow-[0_20px_50px_-20px_rgb(0_0_0/0.5)] backdrop-blur-md transition-transform hover:-translate-y-1 xl:block"
         >

@@ -15,6 +15,7 @@ import { Hero } from './Hero'
 
 type Props = {
   search: ReactNode
+  ready: boolean
   jobs: Job[]
   cities: CityCount[]
   onSearch: (q: string) => void
@@ -69,7 +70,7 @@ const FAQ = [
   },
 ]
 
-export function Landing({ search, jobs, cities, onSearch, onCity, onBrowseAll, onOpen }: Props) {
+export function Landing({ search, ready, jobs, cities, onSearch, onCity, onBrowseAll, onOpen }: Props) {
   const [unique, setUnique] = useState<number | null>(null)
   useEffect(() => {
     const ctrl = new AbortController()
@@ -97,7 +98,7 @@ export function Landing({ search, jobs, cities, onSearch, onCity, onBrowseAll, o
 
   return (
     <motion.main initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
-      <Hero search={search} latest={jobs[0]} onOpen={onOpen} />
+      <Hero search={search} ready={ready} latest={jobs[0]} onOpen={onOpen} />
 
       <section className="mx-auto max-w-6xl px-4 pt-28 sm:px-8 sm:pt-36">
         <Heading>Most job boards bury freshers.</Heading>

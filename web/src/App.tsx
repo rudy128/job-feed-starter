@@ -2,6 +2,7 @@ import { AnimatePresence, LayoutGroup, MotionConfig } from 'motion/react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { Footer } from '@/components/Footer'
+import { Greeter, shouldGreet } from '@/components/Greeter'
 import { Header } from '@/components/Header'
 import { JobDrawer } from '@/components/jobs/JobDrawer'
 import { Results } from '@/components/jobs/Results'
@@ -49,6 +50,10 @@ export default function App() {
   const [freshersOnly, setFreshersOnly] = useState(initial.freshersOnly)
   const [selected, setSelected] = useState<Job | null>(null)
   const [pendingJobId, setPendingJobId] = useState(initial.jobId)
+  // First visit greeter: the hero holds its entrance until the curtain lifts.
+  const [greeting, setGreeting] = useState(shouldGreet)
+  const [revealed, setRevealed] = useState(!greeting)
+  const reveal = useCallback(() => setRevealed(true), [])
 
   const { theme, toggle } = useTheme()
   const historyApi = useSearchHistory()
@@ -134,6 +139,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      {greeting && <Greeter onReveal={reveal} onDone={() => setGreeting(false)} />}
       <LayoutGroup>
         <div className="flex min-h-svh flex-col">
           <Header
@@ -164,6 +170,7 @@ export default function App() {
                 <Landing
                   key="landing"
                   search={searchBar('hero')}
+                  ready={revealed}
                   jobs={feed.data}
                   cities={cities.data}
                   onSearch={(q) => goToResults({ q, city: '' })}
