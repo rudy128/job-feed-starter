@@ -1,14 +1,17 @@
 [project]
 name = "jobfeed"
-version = "0.1.0"
-requires-python = ">=3.9"
-dependencies = []
+version = "1.0.0"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115",
+    "loguru>=0.7",
+]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "httpx", "uvicorn"]
 
-[tool.setuptools]
-packages = ["jobfeed"]
+[tool.setuptools.packages.find]
+include = ["jobfeed*", "app*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
