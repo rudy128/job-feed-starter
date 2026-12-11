@@ -4,15 +4,8 @@ import { useEffect, useState } from 'react'
 import { LogoMark } from '@/components/Logo'
 
 const GREETING = 'Hello, fresher.'
-const KEY = 'firstrole:greeted'
-
-/** Show the greeter once per browser session, only on a plain landing visit. */
+/** Show the greeter on every load of the landing page. */
 export function shouldGreet() {
-  try {
-    if (sessionStorage.getItem(KEY)) return false
-  } catch {
-    /* storage blocked: greet anyway */
-  }
   if (location.search) return false // shared search or job links go straight to content
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
@@ -39,13 +32,7 @@ export function Greeter({ onReveal, onDone }: Props) {
   }, [typed, finished, leaving])
 
   useEffect(() => {
-    if (!leaving) return
-    try {
-      sessionStorage.setItem(KEY, '1')
-    } catch {
-      /* ignore */
-    }
-    onReveal()
+    if (leaving) onReveal()
   }, [leaving, onReveal])
 
   useEffect(() => {
