@@ -3,15 +3,16 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Builds into ../public, which Vercel serves from its CDN and FastAPI serves locally.
-// In dev, API calls are proxied to `uv run uvicorn app.main:app` on :8000.
+// `pnpm build` writes dist/ (deployed as its own Vercel project). `pnpm build:local`
+// writes ../public so `uv run uvicorn app.main:app` serves page and API together.
+// In dev, API calls are proxied to uvicorn on :8000 unless VITE_API_URL is set.
 const API = process.env.API_URL ?? 'http://127.0.0.1:8000'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
   build: {
-    outDir: '../public',
+    outDir: 'dist',
     emptyOutDir: true,
     rolldownOptions: {
       output: {

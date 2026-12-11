@@ -14,7 +14,7 @@ uv run pytest -q
 ## Run
 
 ```sh
-cd web && pnpm install && pnpm build && cd ..   # builds the job board into public/
+cd web && pnpm install && pnpm build:local && cd ..   # builds the job board into public/
 uv run uvicorn app.main:app --reload
 ```
 
@@ -41,6 +41,8 @@ For hot reload, keep uvicorn running and start Vite. It proxies the API routes t
 cd web && pnpm dev   # http://localhost:5173
 ```
 
+The backend URL comes from `VITE_API_URL` (see `web/.env.example`). Leave it empty to call the API on the same origin. Unknown paths show a 404 page, and a crash shows an error page with a reload button.
+
 ## Logs and tracing
 
 Every request gets a trace id: from `traceparent`, `X-Trace-ID` or `X-Request-ID` if sent, otherwise a new one. It comes back in the `X-Trace-ID` header and error bodies, and every log line for that request carries it. Search the id in the logs to see the whole request.
@@ -65,11 +67,18 @@ app/
   utils/         ETag/cache headers, trace id parsing
 jobfeed/feed.py  cleaning rules, shared by the app and the hidden tests
 web/             React job board source (Vite, shadcn)
-public/          build output of web/, served by Vercel's CDN (not tracked)
+public/          local build of web/ (`pnpm build:local`), served by uvicorn (not tracked)
 ```
 
 ## Deploy
 
-Import the repo in Vercel. It detects `app/main.py` and installs from `pyproject.toml` + `uv.lock`. `vercel.json` runs `pnpm build` in `web/`, serves the result in `public/` from the CDN, and bundles `data/` with the function.
+Two Vercel projects from the same repo:
+
+| Project | Root directory | Settings |
+| --- | --- | --- |
+| Backend | repo root | Framework: FastAPI (auto-detected from `app/main.py`). Installs from `pyproject.toml` + `uv.lock`; `vercel.json` bundles `data/` with the function. Optional: `CORS_ORIGINS=https://<frontend-domain>`. |
+| Frontend | `web` | Framework: Vite. Env: `VITE_API_URL=https://<backend-domain>`. `web/vercel.json` sends every path to `index.html` so the 404 page works. |
+
+Redeploy the frontend after changing `VITE_API_URL`, since Vite bakes it in at build time.
 
 See `ISSUE.md` for the task and `NOTES.md` for what changed.
