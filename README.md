@@ -1,6 +1,6 @@
 # job-feed-starter (practice repo for a hiring task)
 
-A fresher job feed. `jobfeed/feed.py` cleans `data/jobs.json` (325 fictional posts), a FastAPI app serves it, and `public/index.html` shows it.
+A fresher job feed. `jobfeed/feed.py` cleans `data/jobs.json` (325 fictional posts), a FastAPI app serves it, and a Vite + React job board in `web/` shows it.
 
 ## Setup and tests
 
@@ -14,10 +14,11 @@ uv run pytest -q
 ## Run
 
 ```sh
+cd web && pnpm install && pnpm build && cd ..   # builds the job board into public/
 uv run uvicorn app.main:app --reload
 ```
 
-- Page: http://localhost:8000
+- Job board: http://localhost:8000
 - Swagger UI: http://localhost:8000/docs (ReDoc at `/redoc`)
 - API: `curl 'http://localhost:8000/jobs?city=Pune&q=analyst'`
 
@@ -29,6 +30,16 @@ uv run uvicorn app.main:app --reload
 | `GET /health` | Status and data version. |
 
 Errors always look like `{"error": {"code", "message", "details", "trace_id"}}`.
+
+## Frontend
+
+`web/` is React 19 + TypeScript, Tailwind v4, shadcn/ui and Motion. It has an animated landing page; searching moves the search bar into the header and animates results in; a job opens in a bottom drawer. Past searches are saved in the browser and suggested as you type.
+
+For hot reload, keep uvicorn running and start Vite. It proxies the API routes to `:8000`:
+
+```sh
+cd web && pnpm dev   # http://localhost:5173
+```
 
 ## Logs and tracing
 
@@ -53,11 +64,12 @@ app/
   routes/        HTTP endpoints and their OpenAPI docs
   utils/         ETag/cache headers, trace id parsing
 jobfeed/feed.py  cleaning rules, shared by the app and the hidden tests
-public/          static page, served by Vercel's CDN
+web/             React job board source (Vite, shadcn)
+public/          build output of web/, served by Vercel's CDN (not tracked)
 ```
 
 ## Deploy
 
-Import the repo in Vercel. It detects `app/main.py`, installs from `pyproject.toml` + `uv.lock`, serves `public/` from its CDN and bundles `data/` per `vercel.json`.
+Import the repo in Vercel. It detects `app/main.py` and installs from `pyproject.toml` + `uv.lock`. `vercel.json` runs `pnpm build` in `web/`, serves the result in `public/` from the CDN, and bundles `data/` with the function.
 
 See `ISSUE.md` for the task and `NOTES.md` for what changed.
