@@ -1,3 +1,5 @@
+import { apiUrl } from './config'
+
 export type Job = {
   id: string
   title: string
@@ -22,7 +24,7 @@ export class ApiError extends Error {
 }
 
 async function get<T>(path: string, signal?: AbortSignal): Promise<{ data: T; total: number | null }> {
-  const res = await fetch(path, { signal, headers: { Accept: 'application/json' } })
+  const res = await fetch(apiUrl(path), { signal, headers: { Accept: 'application/json' } })
   const traceId = res.headers.get('x-trace-id')
   if (!res.ok) {
     let message = `Request failed (${res.status})`
