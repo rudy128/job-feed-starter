@@ -163,32 +163,34 @@ export function Landing({ search, jobs, cities, onSearch, onCity, onBrowseAll, o
 
       <section id="roles" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-28 sm:px-8 sm:pt-36">
         <Heading>Find roles that fit your degree.</Heading>
-        <Card className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-16">
-          <div>
-            <h3 className="font-display text-title">Browse by role</h3>
-            <p className="mt-4 text-muted-foreground">Pick a field to see every fresher opening in it, newest first.</p>
-          </div>
-          <ul className="grid grid-cols-1 gap-1">
-            {roles.map(({ label, q, icon: Icon, blurb, count }) => (
-              <li key={q}>
-                <button
-                  type="button"
-                  onClick={() => onSearch(q)}
-                  className="group flex w-full items-center gap-4 rounded-xl p-2 text-left transition-colors hover:bg-muted/70"
-                >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-                    <Icon className="size-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{label}</span>
-                    <span className="block truncate text-muted-foreground">{blurb}</span>
-                  </span>
-                  <span className="tabular text-muted-foreground">{count}</span>
-                  <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                </button>
-              </li>
+        <Card className="mt-12">
+          <h3 className="font-display text-title">Browse by role</h3>
+          <p className="mt-4 text-muted-foreground">Pick a field to see every fresher opening in it, newest first.</p>
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {[roles.slice(0, Math.ceil(roles.length / 2)), roles.slice(Math.ceil(roles.length / 2))].map((column, c) => (
+              <ul key={c} className="overflow-hidden rounded-2xl border border-rule">
+                {column.map(({ label, q, icon: Icon, blurb, count }) => (
+                  <li key={q} className="border-b border-rule last:border-b-0">
+                    <button
+                      type="button"
+                      onClick={() => onSearch(q)}
+                      className="group flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-muted/70"
+                    >
+                      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+                        <Icon className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{label}</span>
+                        <span className="block text-muted-foreground sm:truncate">{blurb}</span>
+                      </span>
+                      <span className="tabular text-muted-foreground">{count}</span>
+                      <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             ))}
-          </ul>
+          </div>
         </Card>
       </section>
 
