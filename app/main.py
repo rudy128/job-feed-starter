@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.staticfiles import StaticFiles
 from loguru import logger
 
 from app.core.config import get_settings
@@ -44,6 +45,8 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
     app.include_router(jobs.router)
     app.include_router(health.router)
+    if settings.serve_static and settings.static_dir.is_dir():
+        app.mount("/", StaticFiles(directory=settings.static_dir, html=True), name="web")  # after routes, so routes win
     return app
 
 

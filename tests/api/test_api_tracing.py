@@ -49,6 +49,8 @@ def test_unhandled_error_is_500_envelope_and_logged(app, records):
     def boom():
         raise RuntimeError("kaboom")
 
+    app.router.routes.insert(0, app.router.routes.pop())  # ahead of the static mount at "/"
+
     with TestClient(app, raise_server_exceptions=False) as c:
         r = c.get("/boom")
     assert r.status_code == 500

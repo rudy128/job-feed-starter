@@ -21,6 +21,9 @@ class Settings(BaseModel):
     log_level: str = Field(default_factory=lambda: os.getenv("LOG_LEVEL", "INFO").upper())
     # JSON lines on Vercel so logs can be searched by trace_id; readable lines locally.
     log_json: bool = Field(default_factory=lambda: _env_bool("LOG_JSON", default=bool(os.getenv("VERCEL"))))
+    # Vercel serves public/ from its CDN; locally the app serves it so one command runs everything.
+    serve_static: bool = Field(default_factory=lambda: _env_bool("SERVE_STATIC", default=not os.getenv("VERCEL")))
+    static_dir: Path = ROOT / "public"
     cors_origins: list[str] = Field(default_factory=lambda: os.getenv("CORS_ORIGINS", "*").split(","))
     # Browser cache, CDN cache, and how long the CDN may serve stale while refetching.
     cache_max_age: int = 60

@@ -57,37 +57,7 @@
 </div>
 <main><ul id="list"></ul></main>
 <script>
-// Mirrors jobfeed/feed.py so the page and the API agree on what counts as a fresher post.
-const CITY_ALIASES = { bangalore: "Bengaluru", gurgaon: "Gurugram", delhi: "New Delhi", "navi mumbai": "Mumbai" };
-const titleCase = s => s.toLowerCase().replace(/(^|[^a-z])([a-z])/g, (_, p, c) => p + c.toUpperCase());
-const normalizeCity = c => { c = c.trim(); return CITY_ALIASES[c.toLowerCase()] ?? titleCase(c); };
-function minYears(exp) {
-  const e = exp.toLowerCase();
-  if (e.includes("fresher") || e.includes("intern")) return 0;
-  const nums = e.match(/\d+/g);
-  return nums ? Math.min(...nums.map(Number)) : null;
-}
-function canonicalUrl(u) {
-  try {
-    const url = new URL(u.trim());
-    [...url.searchParams.keys()].filter(k => k.toLowerCase().startsWith("utm_")).forEach(k => url.searchParams.delete(k));
-    url.hash = "";
-    return url.toString();
-  } catch { return u.trim(); }
-}
-function fresherFeed(jobs) {
-  const seen = new Set(), out = [];
-  for (const j of jobs) {
-    const city = normalizeCity(j.city);
-    const key = [j.company.trim().toLowerCase(), j.title.trim().toLowerCase(), city.toLowerCase(), canonicalUrl(j.url || "")].join("\u0000");
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const y = minYears(j.experience);
-    if (y !== null && y <= 1) out.push({ ...j, city });
-  }
-  return out.sort((a, b) => b.posted_on.localeCompare(a.posted_on));
-}
-
+// The API does the cleaning (dedupe, city names, fresher filter) and sorts newest first.
 const $ = id => document.getElementById(id);
 const fmtDate = d => new Date(d + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -110,10 +80,10 @@ function render() {
     </a></li>`).join("") : `<li class="empty">No openings match. Try another city or search.</li>`;
 }
 
-fetch("data/jobs.json")
+fetch("/jobs")
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(jobs => {
-    feed = fresherFeed(jobs);
+    feed = jobs;
     const cities = [...new Set(feed.map(j => j.city))].sort();
     $("city").insertAdjacentHTML("beforeend", cities.map(c => `<option>${esc(c)}</option>`).join(""));
     const params = new URLSearchParams(location.search);
@@ -121,7 +91,7 @@ fetch("data/jobs.json")
     if (cities.includes(params.get("city"))) $("city").value = params.get("city");
     render();
   })
-  .catch(() => { $("count").textContent = "Couldn't load jobs. Serve this folder over HTTP, not file://."; });
+  .catch(() => { $("count").textContent = "Couldn't load jobs. Try again in a moment."; });
 
 for (const el of [$("q"), $("city")]) el.addEventListener("input", () => {
   const p = new URLSearchParams();
