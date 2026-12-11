@@ -65,3 +65,4 @@ def setup_logging(level: str = "INFO", json_logs: bool = False) -> None:
         logging.getLogger(name).propagate = False
     # The middleware already logs one line per request with more detail.
     logging.getLogger("uvicorn.access").disabled = True
+    logging.getLogger("httpx").setLevel(logging.WARNING)

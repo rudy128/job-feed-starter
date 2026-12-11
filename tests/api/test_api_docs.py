@@ -14,4 +14,5 @@ def test_openapi_documents_every_endpoint_and_error_shape(client):
         assert code in jobs["responses"]
     assert jobs["responses"]["422"]["content"]["application/json"]["schema"]["$ref"].endswith("/ErrorResponse")
     assert "404" in spec["paths"]["/jobs/{job_id}"]["get"]["responses"]
+    assert "HTTPValidationError" not in spec["components"]["schemas"]
     assert "trace_id" in spec["components"]["schemas"]["ErrorBody"]["properties"]

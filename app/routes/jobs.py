@@ -47,6 +47,7 @@ def list_jobs(query: Annotated[JobQuery, Query()], service: Service, settings: C
         200: {"description": "The post.", "headers": {**CACHE_HEADERS_DOC, **TRACE_HEADER_DOC}},
         **NOT_MODIFIED,
         404: error("No post with this id."),
+        **INVALID_PARAMS,
     },
 )
 def get_job(job_id: Annotated[str, Path(description="Post id.", examples=["J006"], max_length=32)],
