@@ -82,8 +82,7 @@ export function SearchBar({ value, onChange, onSubmit, history, onRemoveHistory,
           'group relative flex items-center gap-2 border border-input bg-card text-foreground transition-shadow',
           'focus-within:border-ink focus-within:ring-4 focus-within:ring-ink/15',
           hero ? 'rounded-xl border-transparent p-1.5 pl-4 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.45)]' : 'rounded-lg p-1 pl-3',
-          // The hero bar sits low on the screen, so its suggestions open upward.
-          showList && (hero ? 'rounded-t-none' : 'rounded-b-none'),
+          showList && 'rounded-b-none',
         )}
       >
         <Search className={cn('shrink-0 text-muted-foreground', hero ? 'size-5' : 'size-4')} aria-hidden />
@@ -138,13 +137,13 @@ export function SearchBar({ value, onChange, onSubmit, history, onRemoveHistory,
             id={listId}
             role="listbox"
             aria-label="Recent searches"
-            initial={{ opacity: 0, y: hero ? 6 : -6 }}
+            initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: hero ? 6 : -6 }}
+            exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.15 }}
             className={cn(
-              'absolute inset-x-0 z-50 overflow-hidden border border-input bg-popover py-1 text-popover-foreground shadow-[0_20px_40px_-16px_rgb(0_0_0/0.35)]',
-              hero ? 'bottom-full rounded-t-xl border-b-0 border-transparent' : 'top-full rounded-b-lg border-t-0',
+              'absolute inset-x-0 top-full z-50 overflow-hidden border border-t-0 border-input bg-popover py-1 text-popover-foreground shadow-[0_20px_40px_-16px_rgb(0_0_0/0.35)]',
+              hero ? 'rounded-b-xl border-transparent' : 'rounded-b-lg',
             )}
           >
             <li className="px-4 pb-1 pt-2 text-muted-foreground">Recent searches</li>
